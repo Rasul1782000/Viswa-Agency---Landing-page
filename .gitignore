@@ -1,0 +1,20 @@
+# Build outputs
+backend/bin/
+backend/obj/
+react/dist/
+
+# Local database & environment
+backend/database/*.db
+backend/database/*.db-shm
+backend/database/*.db-wal
+.env
+.env.*
+
+# Dependencies
+node_modules/
+vendor/
+
+# Editor / OS files
+.DS_Store
+.vs/
+.idea/
