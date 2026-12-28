@@ -1,15 +1,16 @@
-using System.Text.Json.Serialization;
-
 namespace ViswaAgency.Api.Models;
 
 public class Service : ITimestamped
 {
-    [JsonPropertyName("_id")]
     public string Id { get; set; } = string.Empty;
 
     public string Name { get; set; } = string.Empty;
 
+    public string? Tagline { get; set; }
+
     public string Description { get; set; } = string.Empty;
+
+    public List<string> Points { get; set; } = new();
 
     public double Price { get; set; }
 

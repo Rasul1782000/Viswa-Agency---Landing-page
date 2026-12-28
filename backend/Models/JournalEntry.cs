@@ -1,10 +1,7 @@
-using System.Text.Json.Serialization;
-
 namespace ViswaAgency.Api.Models;
 
 public class JournalEntry : ITimestamped
 {
-    [JsonPropertyName("_id")]
     public string Id { get; set; } = string.Empty;
 
     public string Title { get; set; } = string.Empty;
@@ -14,6 +11,12 @@ public class JournalEntry : ITimestamped
     public string Content { get; set; } = string.Empty;
 
     public string Author { get; set; } = string.Empty;
+
+    public string? Category { get; set; }
+
+    public string? ReadTime { get; set; }
+
+    public string? Project { get; set; }
 
     public DateTime PublishedAt { get; set; }
 

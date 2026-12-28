@@ -1,43 +1,39 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using ViswaAgency.Api.Data;
+using Microsoft.AspNetCore.RateLimiting;
 using ViswaAgency.Api.Dtos;
-using ViswaAgency.Api.Models;
+using ViswaAgency.Api.Services;
 
 namespace ViswaAgency.Api.Controllers.Api;
 
 [ApiController]
-[Route("api/v1/contact")]
-public class ContactController(AppDbContext db) : ControllerBase
+[Route("contact")]
+public class ContactController(IContactService contact) : ControllerBase
 {
     [HttpPost]
-    public async Task<IActionResult> Store(ContactRequest request, CancellationToken cancellationToken)
+    [EnableRateLimiting("submissions")]
+    public async Task<ActionResult<ApiResponse<ContactMessageDto>>> Create(
+        ContactRequest request,
+        CancellationToken cancellationToken)
     {
-        var message = new ContactMessage
-        {
-            Id = IdGenerator.NewId(),
-            Name = request.Name,
-            Email = request.Email,
-            Phone = request.Phone,
-            Message = request.Message,
-            ServiceInterest = request.ServiceInterest,
-            Read = false
-        };
+        var message = await contact.CreateAsync(request, cancellationToken);
+        var response = new ApiResponse<ContactMessageDto>("Message sent successfully", message);
 
-        db.ContactMessages.Add(message);
-        await db.SaveChangesAsync(cancellationToken);
-
-        return StatusCode(StatusCodes.Status201Created, new
-        {
-            message = "Message sent successfully",
-            data = message
-        });
+        return CreatedAtAction(nameof(GetById), new { id = message.Id }, response);
     }
 
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<ContactMessage>>> Index(CancellationToken cancellationToken)
+    [Authorize]
+    public async Task<ActionResult<IReadOnlyList<ContactMessageDto>>> GetAll(CancellationToken cancellationToken)
     {
-        var messages = await db.ContactMessages.AsNoTracking().ToListAsync(cancellationToken);
-        return Ok(messages);
+        return Ok(await contact.GetAllAsync(cancellationToken));
+    }
+
+    [HttpGet("{id:length(24)}")]
+    [Authorize]
+    public async Task<ActionResult<ContactMessageDto>> GetById(string id, CancellationToken cancellationToken)
+    {
+        var message = await contact.GetByIdAsync(id, cancellationToken);
+        return message is null ? NotFound() : Ok(message);
     }
 }

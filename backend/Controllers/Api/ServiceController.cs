@@ -1,32 +1,29 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using ViswaAgency.Api.Data;
-using ViswaAgency.Api.Models;
+using ViswaAgency.Api.Dtos;
+using ViswaAgency.Api.Services;
 
 namespace ViswaAgency.Api.Controllers.Api;
 
 [ApiController]
-[Route("api/v1/services")]
-public class ServiceController(AppDbContext db) : ControllerBase
+[Route("services")]
+public class ServiceController(IServiceCatalogService catalog) : ControllerBase
 {
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<Service>>> Index(CancellationToken cancellationToken)
+    public async Task<ActionResult<IReadOnlyList<ServiceDto>>> GetAll(CancellationToken cancellationToken)
     {
-        var services = await db.Services.AsNoTracking().ToListAsync(cancellationToken);
-        return Ok(services);
+        return Ok(await catalog.GetAllAsync(cancellationToken));
     }
 
     [HttpGet("featured")]
-    public async Task<ActionResult<IEnumerable<Service>>> Featured(CancellationToken cancellationToken)
+    public async Task<ActionResult<IReadOnlyList<ServiceDto>>> GetFeatured(CancellationToken cancellationToken)
     {
-        var services = await db.Services.AsNoTracking().Where(service => service.Featured).ToListAsync(cancellationToken);
-        return Ok(services);
+        return Ok(await catalog.GetFeaturedAsync(cancellationToken));
     }
 
-    [HttpGet("{id}")]
-    public async Task<ActionResult<Service>> Show(string id, CancellationToken cancellationToken)
+    [HttpGet("{id:length(24)}")]
+    public async Task<ActionResult<ServiceDto>> GetById(string id, CancellationToken cancellationToken)
     {
-        var service = await db.Services.AsNoTracking().FirstOrDefaultAsync(candidate => candidate.Id == id, cancellationToken);
+        var service = await catalog.GetByIdAsync(id, cancellationToken);
         return service is null ? NotFound() : Ok(service);
     }
 }

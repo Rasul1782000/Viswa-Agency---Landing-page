@@ -15,7 +15,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261226201726_InitialCreate";
+    public override string LastMigrationId => "20261228070357_AlignFrontendContract";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -26,8 +26,12 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
             {
                 b.Property<string>("Id")
                     .HasColumnType("TEXT")
-                    .HasColumnName("_id")
-                    .HasJsonPropertyName("_id");
+                    .HasColumnName("_id");
+
+                b.Property<string>("Company")
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("company");
 
                 b.Property<DateTime>("CreatedAt")
                     .HasColumnType("TEXT")
@@ -38,6 +42,16 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(255)
                     .HasColumnType("TEXT")
                     .HasColumnName("email");
+
+                b.Property<string>("FocusAreas")
+                    .IsRequired()
+                    .HasColumnType("TEXT")
+                    .HasColumnName("focus_areas");
+
+                b.Property<string>("Message")
+                    .HasMaxLength(2000)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("message");
 
                 b.Property<string>("Name")
                     .IsRequired()
@@ -67,8 +81,17 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
             {
                 b.Property<string>("Id")
                     .HasColumnType("TEXT")
-                    .HasColumnName("_id")
-                    .HasJsonPropertyName("_id");
+                    .HasColumnName("_id");
+
+                b.Property<string>("Budget")
+                    .HasMaxLength(100)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("budget");
+
+                b.Property<string>("Company")
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("company");
 
                 b.Property<DateTime>("CreatedAt")
                     .HasColumnType("TEXT")
@@ -118,13 +141,17 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
             {
                 b.Property<string>("Id")
                     .HasColumnType("TEXT")
-                    .HasColumnName("_id")
-                    .HasJsonPropertyName("_id");
+                    .HasColumnName("_id");
 
                 b.Property<string>("Author")
                     .IsRequired()
                     .HasColumnType("TEXT")
                     .HasColumnName("author");
+
+                b.Property<string>("Category")
+                    .HasMaxLength(100)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("category");
 
                 b.Property<string>("Content")
                     .IsRequired()
@@ -144,9 +171,19 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("TEXT")
                     .HasColumnName("image");
 
+                b.Property<string>("Project")
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("project");
+
                 b.Property<DateTime>("PublishedAt")
                     .HasColumnType("TEXT")
                     .HasColumnName("published_at");
+
+                b.Property<string>("ReadTime")
+                    .HasMaxLength(50)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("read_time");
 
                 b.Property<string>("Tags")
                     .IsRequired()
@@ -171,8 +208,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
             {
                 b.Property<string>("Id")
                     .HasColumnType("TEXT")
-                    .HasColumnName("_id")
-                    .HasJsonPropertyName("_id");
+                    .HasColumnName("_id");
 
                 b.Property<string>("Category")
                     .IsRequired()
@@ -207,9 +243,19 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("TEXT")
                     .HasColumnName("name");
 
+                b.Property<string>("Points")
+                    .IsRequired()
+                    .HasColumnType("TEXT")
+                    .HasColumnName("points");
+
                 b.Property<double>("Price")
                     .HasColumnType("REAL")
                     .HasColumnName("price");
+
+                b.Property<string>("Tagline")
+                    .HasMaxLength(255)
+                    .HasColumnType("TEXT")
+                    .HasColumnName("tagline");
 
                 b.Property<DateTime>("UpdatedAt")
                     .HasColumnType("TEXT")
@@ -224,8 +270,7 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
             {
                 b.Property<string>("Id")
                     .HasColumnType("TEXT")
-                    .HasColumnName("_id")
-                    .HasJsonPropertyName("_id");
+                    .HasColumnName("_id");
 
                 b.Property<DateTime>("CreatedAt")
                     .HasColumnType("TEXT")

@@ -12,7 +12,6 @@ backend/database/*.db-wal
 
 # Dependencies
 node_modules/
-vendor/
 
 # Editor / OS files
 .DS_Store

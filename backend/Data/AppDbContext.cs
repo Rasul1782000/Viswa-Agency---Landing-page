@@ -9,7 +9,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 {
     private static readonly JsonSerializerOptions SerializerOptions = new(JsonSerializerDefaults.Web);
 
-    private static readonly ValueComparer<List<string>> TagsComparer = new(
+    private static readonly ValueComparer<List<string>> StringListComparer = new(
         (left, right) => left!.SequenceEqual(right!),
         value => value.Aggregate(0, (hash, item) => hash ^ item.GetHashCode()),
         value => new List<string>(value));
@@ -34,7 +34,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             entity.HasKey(e => e.Id);
             entity.Property(e => e.Id).HasColumnName("_id").ValueGeneratedNever();
             entity.Property(e => e.Name).HasColumnName("name").IsRequired().HasMaxLength(255);
+            entity.Property(e => e.Tagline).HasColumnName("tagline").HasMaxLength(255);
             entity.Property(e => e.Description).HasColumnName("description").IsRequired();
+            ConfigureStringList(entity.Property(e => e.Points), "points");
             entity.Property(e => e.Price).HasColumnName("price").HasColumnType("REAL");
             entity.Property(e => e.Duration).HasColumnName("duration");
             entity.Property(e => e.Category).HasColumnName("category").IsRequired().HasMaxLength(255);
@@ -68,15 +70,12 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             entity.Property(e => e.Excerpt).HasColumnName("excerpt").IsRequired();
             entity.Property(e => e.Content).HasColumnName("content").IsRequired();
             entity.Property(e => e.Author).HasColumnName("author").IsRequired();
+            entity.Property(e => e.Category).HasColumnName("category").HasMaxLength(100);
+            entity.Property(e => e.ReadTime).HasColumnName("read_time").HasMaxLength(50);
+            entity.Property(e => e.Project).HasColumnName("project").HasMaxLength(255);
             entity.Property(e => e.PublishedAt).HasColumnName("published_at");
             entity.Property(e => e.Image).HasColumnName("image");
-            entity.Property(e => e.Tags)
-                .HasColumnName("tags")
-                .HasColumnType("TEXT")
-                .HasConversion(
-                    value => JsonSerializer.Serialize(value, SerializerOptions),
-                    value => JsonSerializer.Deserialize<List<string>>(value, SerializerOptions) ?? new List<string>(),
-                    TagsComparer);
+            ConfigureStringList(entity.Property(e => e.Tags), "tags");
             entity.Property(e => e.CreatedAt).HasColumnName("created_at");
             entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
         });
@@ -89,6 +88,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             entity.Property(e => e.Name).HasColumnName("name").IsRequired().HasMaxLength(255);
             entity.Property(e => e.Email).HasColumnName("email").IsRequired().HasMaxLength(255);
             entity.Property(e => e.Phone).HasColumnName("phone").HasMaxLength(20);
+            entity.Property(e => e.Company).HasColumnName("company").HasMaxLength(255);
+            entity.Property(e => e.Budget).HasColumnName("budget").HasMaxLength(100);
             entity.Property(e => e.Message).HasColumnName("message").IsRequired();
             entity.Property(e => e.ServiceInterest).HasColumnName("service_interest").HasMaxLength(255);
             entity.Property(e => e.Read).HasColumnName("read");
@@ -102,9 +103,12 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             entity.HasKey(e => e.Id);
             entity.Property(e => e.Id).HasColumnName("_id").ValueGeneratedNever();
             entity.Property(e => e.Name).HasColumnName("name").IsRequired().HasMaxLength(255);
+            entity.Property(e => e.Company).HasColumnName("company").HasMaxLength(255);
             entity.Property(e => e.Email).HasColumnName("email").IsRequired().HasMaxLength(255);
             entity.Property(e => e.Phone).HasColumnName("phone").HasMaxLength(20);
             entity.Property(e => e.PreferredDate).HasColumnName("preferred_date");
+            ConfigureStringList(entity.Property(e => e.FocusAreas), "focus_areas");
+            entity.Property(e => e.Message).HasColumnName("message").HasMaxLength(2000);
             entity.Property(e => e.CreatedAt).HasColumnName("created_at");
             entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
         });
@@ -122,6 +126,21 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             entity.Property(e => e.CreatedAt).HasColumnName("created_at");
             entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
         });
+    }
+
+    private static void ConfigureStringList(
+        Microsoft.EntityFrameworkCore.Metadata.Builders.PropertyBuilder<List<string>> property,
+        string columnName)
+    {
+        property
+            .HasColumnName(columnName)
+            .HasColumnType("TEXT")
+            .HasConversion(
+                value => JsonSerializer.Serialize(value, SerializerOptions),
+                value => string.IsNullOrWhiteSpace(value)
+                    ? new List<string>()
+                    : JsonSerializer.Deserialize<List<string>>(value, SerializerOptions) ?? new List<string>(),
+                StringListComparer);
     }
 
     public override async Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)

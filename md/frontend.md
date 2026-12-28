@@ -5,7 +5,7 @@ The frontend is a **React + TypeScript single-page application (SPA)** for the V
 
 ## Tech Stack
 - **React:** 17.0.2 (`react`, `react-dom`) with `ReactDOM.render` entry
-- **Language:** TypeScript (~6.0.2)
+- **Language:** TypeScript (strict mode enabled in `tsconfig.app.json`)
 - **Routing:** `react-router-dom` v6
 - **Build tool:** Vite (v8) with `@vitejs/plugin-react`
 - **Styling:** Tailwind CSS v3 (+ PostCSS/Autoprefixer), custom CSS in `src/index.css`
@@ -25,25 +25,28 @@ react/
     ├── main.tsx               # App bootstrap (BrowserRouter)
     ├── App.tsx                # Route definitions
     ├── index.css              # Tailwind directives + custom theme/effects
-    ├── assets/                # local images/icons
-    ├── components/            # Reusable UI/layout components
+    ├── api/client.ts          # Typed fetch client for /api/v1 + ApiError
+    ├── types/api.ts           # API request/response interfaces
+    ├── hooks/useApiData.ts    # Fetch-on-mount hook (loading/error/data)
+    ├── constants/site.ts      # Shared site details, nav links, focus areas, values
+    ├── components/            # Shared layout & UI components
     │   ├── Layout.tsx         # Page shell (starfield, navbar, outlet, footer)
     │   ├── Navbar.tsx         # Responsive nav + mobile menu
-    │   ├── Hero.tsx           # Home hero with background video
-    │   ├── QuoteSection.tsx   # Animated founder quote section
-    │   ├── PageHeader.tsx     # Reusable page hero/header block
-    │   ├── BookingModal.tsx   # Consultation booking modal form
-    │   ├── Button.tsx         # Shared button styles
     │   ├── Footer.tsx         # Site footer with links/contact info
+    │   ├── Button.tsx         # Shared button styles + loading state
+    │   ├── PageHeader.tsx     # Reusable page hero/header block
     │   ├── ScrollToTop.tsx    # Scroll restoration on route change
-    │   └── Starfield.tsx      # Animated star background
-    └── pages/
-        ├── Home.tsx           # Hero + quote section
-        ├── About.tsx          # Founder story, mission, values, location
-        ├── Services.tsx       # Service offerings + process strip
-        ├── Journal.tsx        # Insight/blog-style cards (static)
-        ├── Contact.tsx        # Contact details + enquiry form
-        └── Book.tsx           # Consultation booking page (opens modal)
+    │   ├── Starfield.tsx      # Animated star background
+    │   └── ui/
+    │       ├── FormField.tsx  # TextField, TextAreaField, SelectField
+    │       └── ApiMessage.tsx # Error/info alert
+    └── features/              # Feature-based modules (page + feature components)
+        ├── home/              # Home.tsx, Hero.tsx, QuoteSection.tsx
+        ├── about/             # About.tsx
+        ├── services/          # Services.tsx (API-driven)
+        ├── journal/           # Journal.tsx, JournalArticle.tsx (API-driven)
+        ├── contact/           # Contact.tsx (API-driven form)
+        └── booking/           # Book.tsx, BookingModal.tsx (API-driven form)
 ```
 
 ## Routing
@@ -54,16 +57,18 @@ Defined in `src/App.tsx` (wrapped by `Layout`):
 | `/` | → redirects to `/home` | index redirect |
 | `/home` | Home | Hero + founder quote |
 | `/about` | About | Story, mission, values, location |
-| `/services` | Services | 6 service cards + "how we work" |
-| `/journal` | Journal | 6 static article/project cards |
-| `/contact` | Contact | Contact info + enquiry form |
-| `/book` | Book | Consultation CTA + booking modal |
+| `/services` | Services | Fetches `/api/v1/services` + "how we work" |
+| `/journal` | Journal | Fetches `/api/v1/journal` |
+| `/journal/:id` | JournalArticle | Fetches `/api/v1/journal/{id}` |
+| `/contact` | Contact | Contact info + enquiry form (POST `/api/v1/contact`) |
+| `/book` | Book | Consultation CTA + booking modal (POST `/api/v1/consultation`) |
 | `*` | → redirects to `/home` | fallback |
 
 ## Key UI/Feature Behavior
 
 ### Layout & branding
 - `Layout` composes a fixed starfield background, `Navbar`, routed page content (`Outlet`), and `Footer`.
+- Shared brand details (name, founder, email, phone, address, hours, tagline) live in `constants/site.ts` and are reused across navbar, footer, about, contact, and booking modules.
 - Branding: "Viswa Agency" wordmark, dark theme, ocean-accent palette (`ocean-*` colors in Tailwind config), glass-like cards (`liquid-glass`), glow effects.
 
 ### Home
@@ -71,29 +76,35 @@ Defined in `src/App.tsx` (wrapped by `Layout`):
 - Founder quote section with scroll-based animated cloud/parallax effect.
 
 ### Services
-- Renders 6 hardcoded service offerings (SEO, Paid Media, Social Media, Content, Email & Lifecycle, Web Design & Conversion) with images, descriptions, and bullet points.
-- Includes a 3-step process strip (Listen / Strategize / Execute).
+- Fetches services from `GET /api/v1/services` via `useApiData`, with loading/error states.
+- Renders each service's image, tagline, description, and bullet points from the API.
+- Includes a 3-step process strip (`processSteps` in `constants/site.ts`).
 
 ### Journal
-- Renders 6 hardcoded journal/project cards (category, title, excerpt, project name, date/read time). "Read article" is present as text (no detail route/data fetch).
+- Fetches entries from `GET /api/v1/journal` via `useApiData`, with loading/error states.
+- Cards display category, title, excerpt, project, month/year, read time, and cover image.
+- "Read article" links to `/journal/:id`, which fetches `GET /api/v1/journal/{id}` and renders the article content safely as React text (no raw HTML injection).
 
 ### Contact
-- Displays contact details (email, phone, Ramanathapuram, Tamil Nadu office address).
-- Enquiry form (name, email, company, budget range, message). On submit it **prevents default and shows a local thank-you state only** (no API call).
+- Displays contact details from `constants/site.ts`.
+- Controlled enquiry form (name, email, company, optional phone, optional monthly budget range, message) submits `POST /api/v1/contact`.
+- Shows loading state, backend 422 field/validation errors, general API errors, and a success confirmation with "Send another message".
 
 ### Book a consultation / Booking modal
-- `/book` page presents consultation focus areas and opens `BookingModal`.
-- `BookingModal` collects name, company, work email, phone, preferred date, focus areas, and message. On submit it **shows a local confirmation state only** (no API call).
-- Modal handles Escape-to-close and body scroll locking.
+- `/book` presents consultation focus areas (`consultationFocus` in `constants/site.ts`) and opens `BookingModal`.
+- `BookingModal` submits `POST /api/v1/consultation` with name, company, email, phone, preferred date, focus areas, and message.
+- Handles loading, validation/field errors, API errors, and local confirmation state; Escape-to-close and body scroll locking are supported.
+- Modal state resets each time it is opened.
 
 ## Data & Backend Integration
-- **Current state:** page content and forms are static/local-state only; there are no `fetch`/API client calls to the backend in `src/`.
-- **Configured integration point:** `vite.config.ts` proxies `/api` to `http://localhost:8000` (changeOrigin, non-secure), which aligns with the backend's `/api/v1/...` routes.
-- To fully integrate, the frontend would need to call endpoints such as `/api/v1/services`, `/api/v1/journal`, `/api/v1/contact`, and `/api/v1/consultation` and handle validation/loading/error states.
+- **API client:** `src/api/client.ts` defines `api` methods for all public endpoints and throws `ApiError` (status + snake_case field errors) on non-2xx responses or network failures.
+- **Types:** `src/types/api.ts` mirrors backend DTOs (`id`, snake_case fields).
+- **Dev proxy:** `vite.config.ts` proxies `/api` to `http://localhost:8000`, matching the backend's `/api/v1/...` routes.
+- Admin-only endpoints (`GET /api/v1/contact`, etc.) require `X-Api-Key` and are not called by the public UI.
 
 ## Styling Notes
 - Tailwind is used for most layout/utility styling.
-- `src/index.css` defines global base styles, custom fonts, component-like utility classes (`.liquid-glass`, `.text-glow`, `.button-glow`), and starfield/animation keyframes.
+- Shared form input styling lives in `components/ui/FormField.tsx`; global utilities (`.liquid-glass`, `.text-glow`, `.button-glow`) live in `src/index.css`.
 - Design is responsive (mobile menu, responsive grids/typography).
 
 ## Scripts
@@ -105,5 +116,4 @@ From `react/package.json`:
 
 ## Build/Runtime Notes
 - `index.html` title: "Viswa Agency | Digital Marketing".
-- A production build output exists in `react/dist/` (artifact); source lives in `react/src/`.
 - The app uses React 17's legacy render API (`ReactDOM.render`) rather than React 18's `createRoot`.

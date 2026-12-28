@@ -1,18 +1,16 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using ViswaAgency.Api.Data;
-using ViswaAgency.Api.Models;
+using ViswaAgency.Api.Dtos;
+using ViswaAgency.Api.Services;
 
 namespace ViswaAgency.Api.Controllers.Api;
 
 [ApiController]
-[Route("api/v1/testimonials")]
-public class TestimonialController(AppDbContext db) : ControllerBase
+[Route("testimonials")]
+public class TestimonialController(ITestimonialService testimonials) : ControllerBase
 {
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<Testimonial>>> Index(CancellationToken cancellationToken)
+    public async Task<ActionResult<IReadOnlyList<TestimonialDto>>> GetAll(CancellationToken cancellationToken)
     {
-        var testimonials = await db.Testimonials.AsNoTracking().ToListAsync(cancellationToken);
-        return Ok(testimonials);
+        return Ok(await testimonials.GetAllAsync(cancellationToken));
     }
 }

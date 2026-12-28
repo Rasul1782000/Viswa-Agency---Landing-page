@@ -1,22 +1,6 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
-
-const quickLinks = [
-  { name: 'Home', to: '/home' },
-  { name: 'About', to: '/about' },
-  { name: 'Services', to: '/services' },
-  { name: 'Journal', to: '/journal' },
-  { name: 'Contact', to: '/contact' },
-]
-
-const services = [
-  'Search Engine Optimization',
-  'Paid Media',
-  'Social Media Marketing',
-  'Content Marketing',
-  'Email & Lifecycle',
-  'Web Design & Conversion',
-]
+import { footerServices, quickLinks, site } from '../constants/site'
 
 const Footer: React.FC = () => {
   return (
@@ -27,7 +11,7 @@ const Footer: React.FC = () => {
           {/* Brand */}
           <div className="lg:col-span-1">
             <Link to="/home" className="text-2xl md:text-3xl font-bold text-white font-[Dancing_Script]">
-              Viswa Agency
+              {site.name}
             </Link>
             <p className="text-white/55 text-sm mt-4 leading-relaxed">
               Strategy. Execution. Impact. Data-driven digital marketing founded on a belief in
@@ -62,7 +46,7 @@ const Footer: React.FC = () => {
           <div>
             <h4 className="text-white/40 text-xs uppercase tracking-[0.25em] mb-5">Services</h4>
             <ul className="space-y-3">
-              {services.map((service) => (
+              {footerServices.map((service) => (
                 <li key={service}>
                   <Link
                     to="/services"
@@ -79,26 +63,18 @@ const Footer: React.FC = () => {
           <div>
             <h4 className="text-white/40 text-xs uppercase tracking-[0.25em] mb-5">Visit us</h4>
             <ul className="space-y-4 text-sm">
-              <li className="text-white/70 leading-relaxed">
-                Vasantham Complex, Salai St,
-                <br />
-                near Raj Plastic, Ramanathapuram,
-                <br />
-                Tamil Nadu 623501, India
-              </li>
+              <li className="text-white/70 leading-relaxed">{site.address}</li>
               <li>
-                <a href="tel:+917418023787" className="text-white/70 hover:text-white transition-colors">
-                  +91 74180 23787
+                <a href={site.phoneHref} className="text-white/70 hover:text-white transition-colors">
+                  {site.phone}
                 </a>
               </li>
               <li>
-                <a href="mailto:hello@viswaagency.com" className="text-white/70 hover:text-white transition-colors">
-                  hello@viswaagency.com
+                <a href={site.mailtoHref} className="text-white/70 hover:text-white transition-colors">
+                  {site.email}
                 </a>
               </li>
-              <li className="text-white/40 text-xs uppercase tracking-widest">
-                Mon - Sat · 9:00 AM - 7:00 PM IST
-              </li>
+              <li className="text-white/40 text-xs uppercase tracking-widest">{site.hours}</li>
             </ul>
           </div>
         </div>
@@ -106,11 +82,9 @@ const Footer: React.FC = () => {
         {/* Bottom bar */}
         <div className="mt-14 pt-6 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-4 pb-8">
           <p className="text-white/40 text-xs text-center md:text-left">
-            &copy; {new Date().getFullYear()} Viswa Agency. All rights reserved. Kasi Viswanath — Founder.
+            &copy; {new Date().getFullYear()} {site.name}. All rights reserved. {site.founder} — Founder.
           </p>
-          <p className="text-white/40 text-xs text-center md:text-right">
-            No waste, no excess — just marketing that delivers real ROI.
-          </p>
+          <p className="text-white/40 text-xs text-center md:text-right">{site.tagline}</p>
         </div>
       </div>
     </footer>

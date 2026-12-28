@@ -1,12 +1,13 @@
 import React from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import Layout from './components/Layout'
-import Home from './pages/Home'
-import About from './pages/About'
-import Services from './pages/Services'
-import Journal from './pages/Journal'
-import Contact from './pages/Contact'
-import Book from './pages/Book'
+import Home from './features/home/Home'
+import About from './features/about/About'
+import Services from './features/services/Services'
+import Journal from './features/journal/Journal'
+import JournalArticle from './features/journal/JournalArticle'
+import Contact from './features/contact/Contact'
+import Book from './features/booking/Book'
 
 const App: React.FC = () => {
   return (
@@ -17,6 +18,7 @@ const App: React.FC = () => {
         <Route path="about" element={<About />} />
         <Route path="services" element={<Services />} />
         <Route path="journal" element={<Journal />} />
+        <Route path="journal/:id" element={<JournalArticle />} />
         <Route path="contact" element={<Contact />} />
         <Route path="book" element={<Book />} />
         <Route path="*" element={<Navigate to="/home" replace />} />

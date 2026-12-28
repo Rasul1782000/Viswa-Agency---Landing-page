@@ -18,7 +18,7 @@ Viswa Agency’s site presents the agency’s brand, services, and thought-leade
 ### Core user-facing goals
 - Introduce the agency and its founder/mission
 - Showcase marketing services
-- Publish journal/insight content
+- Publish journal/insight content with article detail pages
 - Collect contact/enquiry submissions
 - Allow visitors to request/book a consultation
 
@@ -27,39 +27,40 @@ Viswa Agency’s site presents the agency’s brand, services, and thought-leade
 ```text
 Browser (React SPA)
    |
-   |  HTTP (JSON)  -> /api/v1/*
+   |  HTTP (JSON)  -> /api/v1/* (Vite proxy in dev)
    v
 ASP.NET Core Web API (backend)
-   |
+   |   Controllers -> Services -> AppDbContext
    v
 SQLite database (database/app.db)
 ```
 
-- The **frontend** is a React + TypeScript single-page application built with Vite and styled with Tailwind CSS.
-- The **backend** is an ASP.NET Core (.NET) Web API using Entity Framework Core with a SQLite database.
-- The API exposes REST endpoints under `/api/v1/...` for services, testimonials, journal entries, contact messages, and consultation bookings.
+- The **frontend** is a React + TypeScript single-page application built with Vite and styled with Tailwind CSS. It uses typed API client functions, shared constants, and feature-based folders.
+- The **backend** is an ASP.NET Core (.NET) Web API using Entity Framework Core with a SQLite database, a service layer, request/response DTOs, API-key authentication for admin reads, CORS restrictions, and rate limiting on form submissions.
+- The API exposes REST endpoints under `/api/v1/...` for services, testimonials, journal entries, contact messages, and consultation bookings. `GET /up` and `GET /health` are health checks.
 
 ## Repository Structure
 
 ```text
 .
-├── backend/    # ASP.NET Core API (+ some legacy Laravel scaffold files present)
+├── backend/    # ASP.NET Core API
 ├── react/      # React + Vite frontend
 └── md/         # Project documentation (this folder)
 ```
 
-## Current Integration Status (important)
-- The backend provides working API endpoints and seeds sample data into SQLite on startup.
-- The frontend currently renders most content as **static/in-component data** (hardcoded service lists, journal posts, etc.) and its forms (contact/booking) show local success states without posting to the backend API.
-- The frontend Vite dev server is configured to proxy `/api` requests to `http://localhost:8000`, which matches the intended local backend integration point, but the UI fetch/submit wiring to those endpoints is not implemented yet.
+## Integration Status
+- The backend provides working API endpoints and seeds sample catalog data into SQLite on startup.
+- The frontend fetches services and journal entries from `/api/v1/services` and `/api/v1/journal`, renders article details via `/api/v1/journal/{id}`, and submits contact/consultation forms to `/api/v1/contact` and `/api/v1/consultation`.
+- API request and response types are shared in `react/src/types/api.ts` and aligned with backend DTOs in `backend/Dtos/`.
+- Contact and consultation submissions are stored in SQLite; reading submitted messages requires the `X-Api-Key` header.
 
 ## Tech Stack (at a glance)
 
 | Area | Technology |
 |---|---|
-| Frontend | React 17, TypeScript, React Router v6, Vite, Tailwind CSS |
+| Frontend | React 17, TypeScript (strict), React Router v6, Vite, Tailwind CSS |
 | Backend (active) | ASP.NET Core (.NET, net11.0), EF Core, SQLite |
-| Data format | JSON (snake_case), UTC timestamps |
+| Data format | JSON (snake_case), UTC timestamps, `id` field |
 | Dev tooling | Vite dev server + proxy, dotnet CLI/EF migrations |
 
 ## How to Run (local)
@@ -70,8 +71,9 @@ From `backend/`:
 dotnet restore
 dotnet run
 ```
-- Applies migrations and seeds sample data automatically on startup.
+- Applies migrations (including `AlignFrontendContract`) and seeds/refreshes sample catalog data automatically on startup.
 - Uses SQLite at `backend/database/app.db` (configured in `appsettings.json`).
+- Development API key for admin reads: `viswa-local-dev-key` (from `appsettings.Development.json`; override `Auth:ApiKey` in production).
 
 ### Frontend (web app)
 From `react/`:
@@ -83,6 +85,5 @@ npm run dev
 - Proxies `/api` to `http://localhost:8000` for backend calls.
 
 ## Notes / Observations
-- The `backend/` folder also contains Laravel/PHP scaffold files (e.g., `composer.json`, `artisan`, `app/`, `routes/api.php`) alongside the active .NET API. The active, runnable backend for this app is the **ASP.NET Core** project (`Program.cs`, `ViswaAgency.Api.csproj`, `Controllers/Api`).
-- The React `README.md` and `backend/README.md` are default framework templates and do not describe this project specifically; this `md/` folder is the project-specific documentation.
-- There is a built `react/dist/` and `backend/bin/obj` artifacts present in the workspace; source of truth is the `react/src` and backend source files.
+- The frontend `README.md` now describes this project specifically; `md/` holds the full documentation set.
+- Build artifacts (`react/dist/`, `backend/bin/`, `backend/obj/`) are ignored by git; the source of truth is `react/src/` and the backend `.cs` files.

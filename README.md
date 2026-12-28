@@ -38,7 +38,7 @@ dotnet run
 ```
 The API listens on `http://localhost:8000` (see `backend/Properties/launchSettings.json`), applies EF migrations, and seeds sample data on startup into `backend/database/app.db` (created automatically; ignored by git).
 
-Endpoints are under `/api/v1/` (services, testimonials, journal, contact, consultation) plus `GET /up` for health.
+Public endpoints are under `/api/v1/` (services, testimonials, journal, contact POST, consultation POST) plus `GET /up` and `GET /health` for health checks. Admin read endpoints (`GET /api/v1/contact`, `GET /api/v1/contact/{id}`, `GET /api/v1/consultation/{id}`) require the `X-Api-Key` header (development key: `viswa-local-dev-key`).
 
 ### Frontend
 ```bash
@@ -46,16 +46,14 @@ cd react
 npm install
 npm run dev
 ```
-The Vite dev server runs on port `5173` and proxies `/api` to `http://localhost:8000`.
-
-> The frontend currently renders static content and uses local form success states; wiring the UI to the live backend endpoints is the next integration step. See [`md/README.md`](md/README.md) for details.
+The Vite dev server runs on port `5173` and proxies `/api` to `http://localhost:8000`. The UI fetches services and journal entries from the API and submits contact/consultation forms to it.
 
 ## Tech Stack
 
 | Part | Stack |
 |---|---|
-| Frontend | React 17, TypeScript, React Router v6, Vite, Tailwind CSS |
+| Frontend | React 17, TypeScript (strict), React Router v6, Vite, Tailwind CSS |
 | Backend | ASP.NET Core (.NET 11), Entity Framework Core, SQLite |
 | Docs | Markdown (`md/`) |
 
-> **Note:** `backend/` also contains legacy Laravel/PHP scaffold files from the initial commit. The active backend is the ASP.NET Core API described in [`md/backend.md`](md/backend.md).
+For API details, see [`md/backend.md`](md/backend.md).

@@ -1,34 +1,32 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using ViswaAgency.Api.Data;
+using Microsoft.AspNetCore.RateLimiting;
 using ViswaAgency.Api.Dtos;
-using ViswaAgency.Api.Models;
+using ViswaAgency.Api.Services;
 
 namespace ViswaAgency.Api.Controllers.Api;
 
 [ApiController]
-[Route("api/v1/consultation")]
-public class ConsultationController(AppDbContext db) : ControllerBase
+[Route("consultation")]
+public class ConsultationController(IConsultationService consultations) : ControllerBase
 {
     [HttpPost]
-    public async Task<IActionResult> Store(ConsultationRequest request, CancellationToken cancellationToken)
+    [EnableRateLimiting("submissions")]
+    public async Task<ActionResult<ApiResponse<ConsultationDto>>> Create(
+        ConsultationRequest request,
+        CancellationToken cancellationToken)
     {
-        var consultation = new Consultation
-        {
-            Id = IdGenerator.NewId(),
-            Name = request.Name,
-            Email = request.Email,
-            Phone = request.Phone,
-            PreferredDate = request.PreferredDate
-        };
+        var consultation = await consultations.CreateAsync(request, cancellationToken);
+        var response = new ApiResponse<ConsultationDto>("Consultation booked successfully", consultation);
 
-        db.Consultations.Add(consultation);
-        await db.SaveChangesAsync(cancellationToken);
+        return CreatedAtAction(nameof(GetById), new { id = consultation.Id }, response);
+    }
 
-        return StatusCode(StatusCodes.Status201Created, new
-        {
-            message = "Consultation booked successfully",
-            data = consultation
-        });
+    [HttpGet("{id:length(24)}")]
+    [Authorize]
+    public async Task<ActionResult<ConsultationDto>> GetById(string id, CancellationToken cancellationToken)
+    {
+        var consultation = await consultations.GetByIdAsync(id, cancellationToken);
+        return consultation is null ? NotFound() : Ok(consultation);
     }
 }

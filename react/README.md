@@ -1,32 +1,19 @@
-# React + TypeScript + Vite
+# Viswa Agency – Frontend (`react/`)
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React + TypeScript + Vite + Tailwind CSS SPA for the Viswa Agency website.
 
-Currently, two official plugins are available:
+## Structure
+- `src/api/client.ts` – typed fetch client for `/api/v1` (throws `ApiError` with snake_case field errors)
+- `src/types/api.ts` – API contract types
+- `src/hooks/useApiData.ts` – data fetching hook with loading/error state
+- `src/constants/site.ts` – shared site details, links, and static lists
+- `src/components/` – shared layout & UI components (`ui/` holds form primitives and alerts)
+- `src/features/` – feature modules (`home`, `about`, `services`, `journal`, `contact`, `booking`)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Scripts
+- `npm run dev` – start dev server on port 5173 (proxies `/api` to `http://localhost:8000`)
+- `npm run build` – strict type-check and production build
+- `npm run lint` – oxlint
+- `npm run preview` – preview production build
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
-
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+See [`../md/frontend.md`](../md/frontend.md) for full documentation.

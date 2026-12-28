@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import { navLinks, site } from '../constants/site'
 import Button from './Button'
 
 const Navbar: React.FC = () => {
@@ -7,11 +8,7 @@ const Navbar: React.FC = () => {
   const location = useLocation()
 
   useEffect(() => {
-    if (menuOpen) {
-      document.body.style.overflow = 'hidden'
-    } else {
-      document.body.style.overflow = 'unset'
-    }
+    document.body.style.overflow = menuOpen ? 'hidden' : 'unset'
     return () => {
       document.body.style.overflow = 'unset'
     }
@@ -21,18 +18,11 @@ const Navbar: React.FC = () => {
     setMenuOpen(false)
   }, [location.pathname])
 
-  const navLinks = [
-    { name: 'About', to: '/about' },
-    { name: 'Services', to: '/services' },
-    { name: 'Journal', to: '/journal' },
-    { name: 'Contact', to: '/contact' },
-  ]
-
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 md:px-12 py-5">
       <div className="flex items-center">
         <Link to="/home" className="text-2xl md:text-3xl font-bold text-white font-[Dancing_Script]">
-          Viswa Agency
+          {site.name}
         </Link>
       </div>
 
@@ -64,9 +54,11 @@ const Navbar: React.FC = () => {
       {/* Mobile right - Hamburger */}
       <div className="md:hidden flex items-center">
         <button
-          onClick={() => setMenuOpen(!menuOpen)}
+          type="button"
+          onClick={() => setMenuOpen((open) => !open)}
           className="relative w-8 h-8 flex flex-col items-center justify-center text-white focus:outline-none"
           aria-label="Toggle menu"
+          aria-expanded={menuOpen}
         >
           <span
             className={`block h-0.5 w-7 bg-white transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
@@ -103,9 +95,7 @@ const Navbar: React.FC = () => {
                   isActive ? 'text-white' : 'text-white/60 hover:text-white'
                 }`}
                 style={{
-                  animation: menuOpen
-                    ? `slideIn 0.5s ease-out forwards`
-                    : 'none',
+                  animation: menuOpen ? 'slideIn 0.5s ease-out forwards' : 'none',
                   animationDelay: `${150 + index * 75}ms`,
                   opacity: menuOpen ? 1 : 0,
                   transform: menuOpen ? 'translateX(0)' : 'translateX(20px)',
@@ -122,7 +112,7 @@ const Navbar: React.FC = () => {
               location.pathname === '/book' ? 'text-white' : 'text-white/60 hover:text-white'
             }`}
             style={{
-              animation: menuOpen ? `slideIn 0.5s ease-out forwards` : 'none',
+              animation: menuOpen ? 'slideIn 0.5s ease-out forwards' : 'none',
               animationDelay: '450ms',
               opacity: menuOpen ? 1 : 0,
               transform: menuOpen ? 'translateX(0)' : 'translateX(20px)',
@@ -133,13 +123,11 @@ const Navbar: React.FC = () => {
           </Link>
         </div>
         <div className="mt-auto pb-12">
-          <Link to="/book" className="block">
+          <Link to="/book" className="block" onClick={() => setMenuOpen(false)}>
             <Button
               className="w-full"
               style={{
-                animation: menuOpen
-                  ? `slideIn 0.5s ease-out forwards`
-                  : 'none',
+                animation: menuOpen ? 'slideIn 0.5s ease-out forwards' : 'none',
                 animationDelay: '500ms',
                 opacity: menuOpen ? 1 : 0,
                 transform: menuOpen ? 'translateX(0)' : 'translateX(20px)',

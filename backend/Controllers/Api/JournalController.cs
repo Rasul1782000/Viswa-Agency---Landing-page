@@ -1,25 +1,23 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using ViswaAgency.Api.Data;
-using ViswaAgency.Api.Models;
+using ViswaAgency.Api.Dtos;
+using ViswaAgency.Api.Services;
 
 namespace ViswaAgency.Api.Controllers.Api;
 
 [ApiController]
-[Route("api/v1/journal")]
-public class JournalController(AppDbContext db) : ControllerBase
+[Route("journal")]
+public class JournalController(IJournalService journal) : ControllerBase
 {
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<JournalEntry>>> Index(CancellationToken cancellationToken)
+    public async Task<ActionResult<IReadOnlyList<JournalEntryDto>>> GetAll(CancellationToken cancellationToken)
     {
-        var entries = await db.JournalEntries.AsNoTracking().ToListAsync(cancellationToken);
-        return Ok(entries);
+        return Ok(await journal.GetAllAsync(cancellationToken));
     }
 
-    [HttpGet("{id}")]
-    public async Task<ActionResult<JournalEntry>> Show(string id, CancellationToken cancellationToken)
+    [HttpGet("{id:length(24)}")]
+    public async Task<ActionResult<JournalEntryDto>> GetById(string id, CancellationToken cancellationToken)
     {
-        var entry = await db.JournalEntries.AsNoTracking().FirstOrDefaultAsync(candidate => candidate.Id == id, cancellationToken);
+        var entry = await journal.GetByIdAsync(id, cancellationToken);
         return entry is null ? NotFound() : Ok(entry);
     }
 }
